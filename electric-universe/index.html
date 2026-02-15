@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONTROLES HOLCIM | Gestión Industrial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0097a7">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --holcim-teal: #0097a7;
+            --holcim-blue: #005a8d;
+            --holcim-green: #4caf50;
+            --industrial-slate: #0f172a;
+            --industrial-slate-light: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: var(--industrial-slate);
+            color: #f1f5f9;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-brand {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-teal {
+            background: rgba(0, 151, 167, 0.1);
+            border-color: rgba(0, 151, 167, 0.2);
+        }
+
+        .tab-active {
+            border-bottom: 2px solid var(--holcim-teal);
+            color: var(--holcim-teal);
+            background: rgba(0, 151, 167, 0.05);
+        }
+
+        .btn-holcim {
+            background: linear-gradient(135deg, var(--holcim-teal) 0%, var(--holcim-blue) 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-holcim:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 151, 167, 0.3);
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--holcim-teal);
+            box-shadow: 0 0 0 2px rgba(0, 151, 167, 0.15);
+        }
+
+        .industrial-shadow {
+            box-shadow: 0 0 40px rgba(0, 151, 167, 0.07);
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--industrial-slate);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--industrial-slate-light);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--holcim-teal);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        holcim: {
+                            teal: '#0097a7',
+                            blue: '#005a8d',
+                            green: '#4caf50',
+                            slate: '#0f172a',
+                            'slate-light': '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        brand: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-industrial-900 text-slate-100 min-h-screen">
+
+    <!-- Login Screen -->
+    <div id="login-container" class="fixed inset-0 z-[100] bg-holcim-slate flex items-center justify-center p-4">
+        <div class="absolute inset-0 opacity-20 pointer-events-none"
+            style="background-image: radial-gradient(var(--holcim-teal) 1px, transparent 1px); background-size: 32px 32px;">
+        </div>
+        <div
+            class="glass w-full max-w-md p-8 rounded-[2rem] space-y-8 industrial-shadow animate-fade-in relative z-10 border-t border-l border-white/10">
+            <div class="text-center space-y-3">
+                <div class="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 btn-holcim shadow-xl">
+                    <i data-lucide="shield-check" class="text-white w-10 h-10"></i>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-white font-brand uppercase">CONTROLES<span
+                        class="text-holcim-teal">HOLCIM</span></h1>
+                <p class="text-slate-400 text-sm tracking-wide">AUTENTICACIÓN DE SEGURIDAD INDUSTRIAL</p>
+            </div>
+            <form id="login-form" class="space-y-5">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Correo
+                        Electrónico</label>
+                    <input type="email" id="login-email" required
+                        class="w-full bg-slate-900/50 border border-slate-700/50 rounded-2xl p-4 text-white outline-none transition-all placeholder-slate-600 focus:bg-slate-900"
+                        placeholder="usuario@holcim.com">
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center ml-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contraseña</label>
+                        <button type="button" onclick="showRecovery()"
+                            class="text-[9px] font-black text-holcim-teal hover:text-white uppercase tracking-tighter transition-colors">¿Olvidó
+                            su contraseña?</button>
+                    </div>
+                    <input type="password" id="login-pass" required
+                        class="w-full bg-slate-900/50 border border-slate-700/50 rounded-2xl p-4 text-white outline-none transition-all placeholder-slate-600 focus:bg-slate-900"
+                        placeholder="••••••••">
+                </div>
+                <button type="submit"
+                    class="w-full btn-holcim text-white font-bold py-4 rounded-2xl shadow-lg transition-all text-sm uppercase tracking-widest mt-4">
+                    Ingresar al Sistema
+                </button>
+            </form>
+            <div class="text-center pt-4 border-t border-slate-800/10">
+                <p class="text-[10px] text-slate-500 font-bold tracking-tighter uppercase opacity-60">Building progress
+                    for people and the planet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content App -->
+    <div id="app-content" class="hidden-auth">
+        <!-- Navigation -->
+        <nav class="border-b border-slate-800/50 p-4 sticky top-0 z-50 bg-holcim-slate/80 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="btn-holcim p-2.5 rounded-xl shadow-lg shadow-holcim-teal/20">
+                        <i data-lucide="shield-check" class="text-white" size="22"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-white font-brand">CONTROLES <span
+                                class="text-holcim-teal">HOLCIM</span></h1>
+                        <span id="nav-site-name"
+                            class="inline-block mt-1 px-2.5 py-0.5 bg-holcim-teal/10 rounded-lg text-[10px] font-black text-holcim-teal border border-holcim-teal/20 uppercase tracking-wider">
+                            Loading...</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div id="nav-tabs" class="flex gap-2 bg-slate-900/50 p-1.5 rounded-2xl border border-white/5">
+                        <button onclick="switchTab('register')" id="tab-register"
+                            class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all tab-active uppercase tracking-wide">Control
+                            de Acceso</button>
+                        <button onclick="switchTab('keys')" id="tab-keys"
+                            class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-white/5 uppercase tracking-wide">Control
+                            de Inventario de Llaves</button>
+                        <button onclick="switchTab('reports')" id="tab-reports"
+                            class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-white/5 uppercase tracking-wide">Gestión
+                            de Reportes</button>
+                        <button onclick="switchTab('inductions')" id="tab-inductions"
+                            class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-white/5 hidden uppercase tracking-wide">Inducciones</button>
+                        <button onclick="switchTab('stats')" id="tab-stats"
+                            class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-white/5 hidden uppercase tracking-wide">Estadísticas</button>
+                        <button onclick="switchTab('admin')" id="tab-admin"
+                            class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-white/5 hidden uppercase tracking-wide">Admin</button>
+                    </div>
+                    <button onclick="logout()"
+                        class="w-11 h-11 flex items-center justify-center bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-2xl transition-all border border-red-500/20">
+                        <i data-lucide="log-out" size="18"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto p-6 space-y-8">
+            <!-- Registration Section -->
+            <section id="section-register" class="space-y-8 animate-fade-in">
+                <div class="flex items-center justify-between border-b border-white/5 pb-6">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-brand">Control de <span
+                                class="text-holcim-teal">Acceso</span></h2>
+                        <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-medium opacity-70">Registro
+                            y Monitoreo en Tiempo Real</p>
+                    </div>
+                    <div id="live-clock"
+                        class="hidden md:flex font-brand text-2xl font-bold text-holcim-teal bg-holcim-teal/10 px-6 py-2 rounded-2xl border border-holcim-teal/20 shadow-inner">
+                        00:00:00</div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Sidebar: Registro & Gestión (1/3) -->
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="glass rounded-[2rem] p-6 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-40 h-40 bg-holcim-teal/5 blur-[60px] -mr-20 -mt-20">
+                            </div>
+                            <form id="visitor-form" class="space-y-4 relative z-10">
+                                <div id="reg-site-container" class="space-y-1 hidden"></div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1">
+                                        <label
+                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Tipo</label>
+                                        <select id="visitorType" required
+                                            class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-2.5 text-xs text-white outline-none focus:border-holcim-teal/50">
+                                            <option value="Visitante">Visitante</option>
+                                            <option value="Proveedor">Proveedor</option>
+                                            <option value="Contratista">Contratista</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label
+                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Depto</label>
+                                        <select id="department" required
+                                            class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-2.5 text-xs text-white outline-none focus:border-holcim-teal/50">
+                                            <option value="Mantenimiento">Mantenimiento</option>
+                                            <option value="Produccion">Producción</option>
+                                            <option value="Almacen">Almacén</option>
+                                            <option value="Proveeduria">Proveeduría</option>
+                                            <option value="Control y Calidad">Control y Calidad</option>
+                                            <option value="Logistica">Logística</option>
+                                            <option value="Mineria">Minería</option>
+                                            <option value="Recursos humanos">RRHH</option>
+                                            <option value="Salud y Seguridad">H&S</option>
+                                            <option value="Proyectos">Proyectos</option>
+                                            <option value="Administracion">Admin</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1 relative">
+                                    <div class="flex items-center justify-between ml-1">
+                                        <label
+                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Cédula</label>
+                                        <button type="button" onclick="openScanner()"
+                                            class="text-[9px] font-black text-holcim-teal hover:text-white uppercase tracking-widest flex items-center gap-1 transition-colors">
+                                            <i data-lucide="scan" size="10"></i> Escanear
+                                        </button>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="text" id="idNumber" required placeholder="0-0000-0000"
+                                            class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 text-sm text-white outline-none focus:border-holcim-teal/50">
+                                        <div id="id-autocomplete"
+                                            class="absolute z-[60] left-0 right-0 mt-1 glass rounded-xl hidden max-h-40 overflow-y-auto border border-white/10 shadow-2xl">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label
+                                        class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Nombre
+                                        Completo</label>
+                                    <input type="text" id="fullName" required placeholder="Nombre y Apellidos"
+                                        class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 text-sm text-white outline-none focus:border-holcim-teal/50">
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label
+                                        class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Empresa</label>
+                                    <input type="text" id="company" required placeholder="Nombre de la empresa"
+                                        class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 text-sm text-white outline-none focus:border-holcim-teal/50">
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label
+                                        class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Persona
+                                        a Visitar</label>
+                                    <input type="text" id="personToVisit" required placeholder="Responsable"
+                                        class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 text-sm text-white outline-none focus:border-holcim-teal/50">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1">
+                                        <label
+                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Motivo</label>
+                                        <select id="reason" required
+                                            class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-2.5 text-xs text-white outline-none focus:border-holcim-teal/50">
+                                            <option value="">Seleccione motivo</option>
+                                            <option value="Visita">Visita</option>
+                                            <option value="Entrega">Entrega</option>
+                                            <option value="Reunión">Reunión</option>
+                                            <option value="Pasantía">Pasantía</option>
+                                            <option value="Entrevista">Entrevista</option>
+                                            <option value="Mantenimiento">Mantenimiento</option>
+                                            <option value="Auditoría">Auditoría</option>
+                                            <option value="Capacitación">Capacitación</option>
+                                            <option value="Otro">Otro</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label
+                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Placa</label>
+                                        <input type="text" id="vehiclePlate" placeholder="ABC-123"
+                                            class="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-3 text-sm text-white outline-none focus:border-holcim-teal/50">
+                                    </div>
+                                </div>
+
+                                <div class="bg-white/5 p-4 rounded-2xl border border-white/5 mt-2 space-y-4">
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div class="flex-1">
+                                            <label
+                                                class="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Gafete
+                                                #</label>
+                                            <input type="text" id="internalId" required placeholder="000"
+                                                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-holcim-teal font-mono text-center text-base">
+                                        </div>
+                                        <label class="flex items-center gap-3 cursor-pointer group pt-4">
+                                            <div class="relative">
+                                                <input type="checkbox" id="safetyInduction" class="peer hidden">
+                                                <div
+                                                    class="w-6 h-6 rounded-lg border-2 border-slate-700 peer-checked:bg-holcim-teal peer-checked:border-holcim-teal transition-all flex items-center justify-center shadow-lg">
+                                                    <i data-lucide="check" class="text-white hidden peer-checked:block"
+                                                        size="14"></i>
+                                                </div>
+                                            </div>
+                                            <label
+                                                class="text-[10px] font-bold text-slate-500 group-hover:text-white transition-colors"
+                                                for="safetyInduction">Inducción</label>
+                                        </label>
+                                    </div>
+                                    <button type="submit"
+                                        class="btn-holcim w-full text-white font-black py-3 rounded-xl shadow-xl transition-all uppercase tracking-widest text-[10px] flex items-center justify-center gap-2">
+                                        <i data-lucide="user-plus" size="14"></i> Registrar Entrada
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Side Info: Recent & Inductions -->
+                        <div class="space-y-6">
+                            <div
+                                class="glass p-6 rounded-[2rem] border border-white/5 space-y-4 relative overflow-hidden">
+                                <h3
+                                    class="text-[10px] font-black text-holcim-teal uppercase tracking-widest flex items-center gap-2">
+                                    <i data-lucide="history" size="14"></i> Recientes
+                                </h3>
+                                <div id="recent-list" class="space-y-3 relative z-10"></div>
+                            </div>
+
+                            <div
+                                class="glass-teal p-6 rounded-[2rem] border border-holcim-teal/10 space-y-4 relative overflow-hidden">
+                                <h3
+                                    class="text-[10px] font-black text-holcim-teal uppercase tracking-widest flex items-center gap-2">
+                                    <i data-lucide="shield-check" size="14"></i> Inducciones
+                                </h3>
+                                <form id="induction-form" class="space-y-3 relative z-10">
+                                    <input type="text" id="ind-id-number" placeholder="Cédula" required
+                                        class="w-full bg-slate-900/60 border border-holcim-teal/20 rounded-xl p-3 text-xs text-white outline-none focus:border-holcim-teal/50">
+                                    <div class="flex gap-2">
+                                        <input type="date" id="ind-date" required
+                                            class="flex-1 bg-slate-900/60 border border-holcim-teal/20 rounded-xl p-3 text-xs text-white outline-none">
+                                        <button type="submit"
+                                            class="btn-holcim text-white w-12 h-12 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-holcim-teal/20">
+                                            <i data-lucide="plus" size="20"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                                <div class="overflow-hidden rounded-xl border border-holcim-teal/10">
+                                    <table class="w-full text-left text-[10px]">
+                                        <tbody id="induction-list-body" class="divide-y divide-holcim-teal/5"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monitor Area: Personnel in Plant (2/3) -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                            <div>
+                                <h3
+                                    class="text-2xl font-extrabold tracking-tight font-brand uppercase tracking-widest flex items-center gap-3">
+                                    <i data-lucide="users" class="text-holcim-teal"></i> Personal en <span
+                                        class="text-holcim-teal">Planta</span>
+                                </h3>
+                                <p id="dashboard-site-info"
+                                    class="text-slate-500 text-[10px] mt-1 uppercase tracking-[0.2em] font-medium">
+                                    Monitoreo de Ocupación Industrial</p>
+                            </div>
+                            <div class="flex gap-4">
+                                <div
+                                    class="glass px-8 py-4 rounded-3xl border border-white/5 flex flex-col items-center shadow-inner">
+                                    <span
+                                        class="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-1">Activos</span>
+                                    <span id="stat-active"
+                                        class="text-3xl font-brand font-bold text-holcim-teal">0</span>
+                                </div>
+                                <div
+                                    class="glass-teal px-8 py-4 rounded-3xl border border-holcim-teal/10 flex flex-col items-center">
+                                    <span
+                                        class="text-[10px] text-holcim-teal/60 uppercase font-black tracking-widest mb-1">Alertas</span>
+                                    <span id="stat-alert" class="text-3xl font-brand font-bold text-red-500">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="glass rounded-[2.5rem] overflow-hidden border border-white/5 relative min-h-[600px] flex flex-col">
+                            <div
+                                class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-holcim-teal/30 to-transparent">
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left">
+                                    <thead class="bg-white/[0.03] border-b border-white/5">
+                                        <tr>
+                                            <th
+                                                class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                                                Gafete</th>
+                                            <th
+                                                class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                                                Visitante / Empresa</th>
+                                            <th
+                                                class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                                                Ingreso</th>
+                                            <th
+                                                class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                                                Motivo</th>
+                                            <th
+                                                class="p-6 text-right text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                                                Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="active-visitors-table" class="divide-y divide-white/5 transition-all">
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="no-active-msg"
+                                class="absolute inset-0 flex flex-col items-center justify-center p-20 text-center text-slate-500 hidden bg-white/[0.01]">
+                                <div
+                                    class="w-20 h-20 bg-slate-900/50 rounded-full flex items-center justify-center mb-6 border border-white/5">
+                                    <i data-lucide="user-minus" class="opacity-10" size="40"></i>
+                                </div>
+                                <p class="font-brand text-lg font-medium opacity-30 uppercase tracking-[0.2em]">Planta
+                                    Despejada</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="section-reports" class="hidden space-y-8 animate-fade-in">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/5 pb-8">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-brand">Gestión de <span
+                                class="text-holcim-teal">Reportes</span></h2>
+                        <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-medium opacity-70">
+                            Análisis
+                            y exportación de datos industriales.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="exportToExcel()"
+                            class="bg-emerald-600/10 hover:bg-emerald-600 text-emerald-500 hover:text-white px-6 py-3 rounded-2xl text-xs font-black transition-all flex items-center gap-2 border border-emerald-500/20 uppercase tracking-widest">
+                            <i data-lucide="file-spreadsheet" size="16"></i> Excel
+                        </button>
+                        <button onclick="exportToPDF()"
+                            class="bg-red-600/10 hover:bg-red-600 text-red-500 hover:text-white px-6 py-3 rounded-2xl text-xs font-black transition-all flex items-center gap-2 border border-red-500/20 uppercase tracking-widest">
+                            <i data-lucide="file-text" size="16"></i> PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    class="glass p-8 rounded-[2.5rem] border border-white/5 grid grid-cols-1 md:grid-cols-4 gap-6 items-end relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-holcim-teal/5 blur-[80px] -mr-32 -mt-32"></div>
+                    <div class="space-y-2 relative z-10">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Fecha de
+                            Inicio</label>
+                        <input type="date" id="filter-from"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white outline-none focus:border-holcim-teal/50">
+                    </div>
+                    <div class="space-y-2 relative z-10">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Fecha de
+                            Fin</label>
+                        <input type="date" id="filter-to"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white outline-none focus:border-holcim-teal/50">
+                    </div>
+                    <div class="space-y-2 relative z-10">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Criterio
+                            de
+                            Búsqueda</label>
+                        <input type="text" id="filter-search" placeholder="Nombre / Empresa / ID"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white outline-none focus:border-holcim-teal/50">
+                    </div>
+                    <button onclick="applyFilters()"
+                        class="btn-holcim text-white font-black h-[58px] rounded-2xl text-xs uppercase tracking-widest relative z-10 industrial-shadow">Aplicar
+                        Filtros</button>
+                </div>
+
+                <div class="glass rounded-[2rem] overflow-hidden border border-white/5">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left min-w-[1000px]">
+                            <thead class="bg-white/[0.02] border-b border-white/5">
+                                <tr>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Fecha Operativa</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Planta / Sitio</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Visitante Autorizado</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Empresa / Entidad</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        ID
+                                    </th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Ingreso</th>
+                                    <th class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Salida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-body" class="divide-y divide-white/5 text-[13px]"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Specialized Reports Grid -->
+                <div id="contractor-hours-grid" class="grid grid-cols-1 gap-8 pt-4">
+                    <div class="glass p-8 rounded-[2.5rem] border border-white/5 space-y-6">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-xl font-extrabold font-brand flex items-center gap-3">
+                                <i data-lucide="calculator" class="text-holcim-teal"></i> Cómputo de Horas
+                                Contratistas
+                            </h3>
+                            <button onclick="exportContractorHours()"
+                                class="text-[10px] font-black text-holcim-teal hover:text-white transition-colors uppercase tracking-[0.2em]">Descargar
+                                Reporte</button>
+                        </div>
+                        <div class="overflow-hidden rounded-2xl border border-white/5 bg-white/[0.01]">
+                            <table class="w-full text-left">
+                                <thead
+                                    class="bg-white/[0.02] text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <tr>
+                                        <th class="p-5">Planta / Sitio</th>
+                                        <th class="p-5">Empresa Contratista</th>
+                                        <th class="p-5 text-right">Horas Acumuladas</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contractor-hours-body" class="text-[13px] divide-y divide-white/5">
+                                    <tr>
+                                        <td colspan="3"
+                                            class="p-20 text-center text-slate-500 italic opacity-40 font-medium">
+                                            Use
+                                            los filtros superiores para generar el análisis de horas</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Loan Section -->
+            <section id="section-keys" class="hidden space-y-8 animate-fade-in">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/5 pb-8">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-brand">Control de Inventario de <span
+                                class="text-holcim-teal">Llaves</span></h2>
+                        <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-medium opacity-70">
+                            Gestión
+                            de préstamo y devolución de llaves industriales.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Loan Form -->
+                    <div
+                        class="glass p-10 rounded-[2.5rem] border border-white/5 space-y-6 h-fit relative overflow-hidden group">
+                        <div
+                            class="absolute top-0 right-0 w-48 h-48 bg-holcim-teal/5 blur-[60px] -mr-24 -mt-24 transition-all group-hover:bg-holcim-teal/10">
+                        </div>
+                        <h3
+                            class="text-lg font-extrabold font-brand flex items-center gap-3 relative z-10 uppercase tracking-widest">
+                            <i data-lucide="key" class="text-holcim-teal"></i> Registro de Salida
+                        </h3>
+                        <form id="key-loan-form" class="space-y-6 relative z-10">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-1 relative">
+                                    <label
+                                        class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">#
+                                        Llave</label>
+                                    <input type="text" id="loan-key-id" required placeholder="Ej: 47"
+                                        class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                                    <div id="key-autocomplete"
+                                        class="absolute z-20 left-0 right-0 mt-2 glass rounded-xl hidden max-h-48 overflow-y-auto border border-white/10 shadow-2xl">
+                                    </div>
+                                </div>
+                                <div class="space-y-1">
+                                    <label
+                                        class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Designación</label>
+                                    <input type="text" id="loan-key-name" required placeholder="Nombre área"
+                                        class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Responsable
+                                    / Solicitante</label>
+                                <input type="text" id="loan-applicant" required placeholder="Nombre completo"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Oficial
+                                    Autorizador</label>
+                                <input type="text" id="loan-officer" required placeholder="Nombre del oficial"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                            </div>
+                            <button type="submit"
+                                class="w-full btn-holcim text-white font-black py-5 rounded-2xl shadow-xl transition-all uppercase tracking-widest text-xs">Registrar
+                                Préstamo</button>
+                        </form>
+                    </div>
+
+                    <!-- Active Loans -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="glass p-8 rounded-[2.5rem] border border-white/5 space-y-6">
+                            <h3 class="text-xl font-extrabold font-brand flex items-center gap-3">
+                                <i data-lucide="activity" class="text-holcim-teal"></i> Activos Fuera de Control
+                            </h3>
+                            <div class="overflow-x-auto rounded-2xl border border-white/5 bg-white/[0.01]">
+                                <table class="w-full text-left min-w-[600px]">
+                                    <thead class="bg-white/[0.02] border-b border-white/5">
+                                        <tr>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Identificador</th>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Activo</th>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Responsable</th>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Salida</th>
+                                            <th
+                                                class="p-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="active-keys-body" class="text-[13px] divide-y divide-white/5">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Key Reports -->
+                        <div class="glass p-8 rounded-[2.5rem] border border-white/5 space-y-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <h3 class="text-xl font-extrabold font-brand flex items-center gap-3">
+                                    <i data-lucide="archive" class="text-holcim-teal"></i> Histórico de Movimientos
+                                </h3>
+                                <div class="flex gap-2 w-full md:w-auto">
+                                    <input type="date" id="key-filter-date"
+                                        class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-holcim-teal/30">
+                                    <input type="text" id="key-filter-search" placeholder="Busque por # o Nombre"
+                                        class="flex-1 md:w-48 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-holcim-teal/30">
+                                    <button onclick="renderKeys()"
+                                        class="bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all">Filtrar</button>
+                                    <button onclick="exportKeyLoansToExcel()"
+                                        class="bg-emerald-600/10 hover:bg-emerald-600 text-emerald-500 hover:text-white px-4 py-2 rounded-xl text-xs font-black transition-all border border-emerald-500/20 uppercase tracking-widest">
+                                        EXCEL
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto rounded-2xl border border-white/5 bg-white/[0.01]">
+                                <table class="w-full text-left">
+                                    <thead class="bg-white/[0.02] border-b border-white/5">
+                                        <tr>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Fecha</th>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                ID / Nombre</th>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Salida</th>
+                                            <th
+                                                class="p-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Regreso</th>
+                                            <th
+                                                class="p-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                Oficial</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="key-history-body" class="text-[12px] divide-y divide-white/5">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- Induction Management Section -->
+            <section id="section-inductions" class="hidden space-y-8 animate-fade-in">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/5 pb-8">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-brand">Base de Datos de <span
+                                class="text-holcim-teal">Inducciones</span></h2>
+                        <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-medium opacity-70">Consulta
+                            y gestión global de registros de seguridad</p>
+                    </div>
+                    <div class="flex-1 max-w-sm w-full">
+                        <div class="relative">
+                            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                                size="14"></i>
+                            <input type="text" id="admin-induction-search" placeholder="Buscar por Nombre / Cédula"
+                                class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 pl-12 text-xs text-white outline-none focus:border-holcim-teal/50"
+                                oninput="renderAdminInductions()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 space-y-8 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-holcim-teal/5 blur-[80px] -mr-32 -mt-32"></div>
+                    <div class="overflow-hidden rounded-2xl border border-white/5 bg-white/[0.01] relative z-10">
+                        <table class="w-full text-left min-w-[600px]">
+                            <thead
+                                class="bg-white/[0.02] text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <tr>
+                                    <th class="p-5">CÉDULA / ID</th>
+                                    <th class="p-5">ESTADO</th>
+                                    <th class="p-5">FECHA REGISTRO</th>
+                                    <th class="p-5 text-right">ACCIONES</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-induction-body" class="text-[13px] divide-y divide-white/5">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Section -->
+            <section id="section-admin" class="hidden space-y-8 animate-fade-in">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/5 pb-8">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-brand">Gestión de <span
+                                class="text-holcim-teal">Accesos</span></h2>
+                        <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-medium opacity-70">
+                            Control
+                            de perfiles de usuario y permisos por sitio.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- User Form -->
+                    <div
+                        class="glass p-10 rounded-[2.5rem] border border-white/5 space-y-8 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-holcim-teal/5 blur-[80px] -mr-32 -mt-32">
+                        </div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <h3
+                                class="text-xl font-extrabold font-brand flex items-center gap-3 uppercase tracking-widest">
+                                <i data-lucide="user-plus" class="text-holcim-teal"></i> Alta de Operador
+                            </h3>
+                            <div id="firebase-status-badge"
+                                class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all">
+                                <div class="w-1.5 h-1.5 rounded-full animate-pulse bg-slate-500"></div>
+                                <span class="text-slate-500">Firebase: Local</span>
+                            </div>
+                        </div>
+                        <form id="admin-user-form" class="space-y-6 relative z-10">
+                            <div class="space-y-1">
+                                <label
+                                    class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Identidad
+                                    Digital (Email)</label>
+                                <input type="email" id="new-user-email" required placeholder="nombre@holcim.com"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Clave
+                                    de Acceso</label>
+                                <input type="password" id="new-user-pass" required placeholder="••••••••"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-1">
+                                    <label
+                                        class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Ubicación
+                                        Asignada</label>
+                                    <select id="new-user-site" required
+                                        class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50"></select>
+                                </div>
+                                <div class="space-y-1">
+                                    <label
+                                        class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Perfil
+                                        Corporativo</label>
+                                    <select id="new-user-profile" required
+                                        class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-white outline-none focus:border-holcim-teal/50">
+                                        <option value="ADMIN">ADMINISTRADOR GLOBAL</option>
+                                        <option value="OFICIAL">OFICIAL DE SEGURIDAD</option>
+                                        <option value="CASETA">AUXILIAR DE CASETA</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit"
+                                class="w-full btn-holcim text-white font-black py-5 rounded-2xl shadow-xl transition-all uppercase tracking-widest text-xs">Registrar
+                                Usuario</button>
+                        </form>
+                    </div>
+
+                </div>
+
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 space-y-6 relative overflow-hidden mt-8">
+                    <h3 class="text-xl font-extrabold font-brand flex items-center gap-3 uppercase tracking-widest">
+                        <i data-lucide="users" class="text-holcim-teal"></i> Operadores del Sistema
+                    </h3>
+                    <div class="overflow-hidden rounded-2xl border border-white/5 bg-white/[0.01]">
+                        <table class="w-full text-left">
+                            <thead
+                                class="bg-white/[0.02] text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <tr>
+                                    <th class="p-5">IDENTIDAD</th>
+                                    <th class="p-5">PLANTA</th>
+                                    <th class="p-5 text-right">ACCIONES</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-list-body" class="text-[13px] divide-y divide-white/5"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <!-- Real-time Activity Log -->
+                    <div
+                        class="glass p-10 rounded-[2.5rem] border border-white/5 space-y-8 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-holcim-teal/5 blur-[60px] -mr-20 -mt-20"></div>
+                        <div
+                            class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
+                            <h3
+                                class="text-xl font-extrabold font-brand flex items-center gap-3 uppercase tracking-widest">
+                                <i data-lucide="activity" class="text-holcim-teal"></i> Bitácora en Vivo
+                            </h3>
+                            <div class="relative w-full md:w-48">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                                    size="12"></i>
+                                <input type="text" id="activity-log-search" placeholder="Filtrar por cuenta"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl py-2 pl-9 pr-3 text-[10px] text-white outline-none focus:border-holcim-teal/50"
+                                    oninput="renderActivityLog()">
+                            </div>
+                        </div>
+                        <div id="activity-log-body"
+                            class="space-y-1 relative z-10 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                            <!-- Populated by JS -->
+                            <div class="p-10 text-center text-slate-500 italic opacity-40">No hay actividad reciente
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Statistics Section -->
+            <section id="section-stats" class="hidden space-y-8 animate-fade-in">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-white/5 pb-8">
+                    <div>
+                        <h2 class="text-3xl font-extrabold tracking-tight font-brand">Panel de <span
+                                class="text-holcim-teal">Analítica</span></h2>
+                        <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-medium opacity-70">
+                            Visualización de tráfico y comportamiento por período operativo.</p>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto">
+                        <select id="stats-month"
+                            class="flex-1 md:w-32 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-holcim-teal/30">
+                            <option value="0">Enero</option>
+                            <option value="1">Febrero</option>
+                            <option value="2">Marzo</option>
+                            <option value="3">Abril</option>
+                            <option value="4">Mayo</option>
+                            <option value="5">Junio</option>
+                            <option value="6">Julio</option>
+                            <option value="7">Agosto</option>
+                            <option value="8">Septiembre</option>
+                            <option value="9">Octubre</option>
+                            <option value="10">Noviembre</option>
+                            <option value="11">Diciembre</option>
+                        </select>
+                        <select id="stats-year"
+                            class="md:w-24 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-holcim-teal/30">
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                        </select>
+                        <select id="stats-site-filter"
+                            class="md:w-48 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-holcim-teal/30"
+                            onchange="renderStats()">
+                            <option value="ALL">TODOS LOS SITIOS</option>
+                            ${SITES.map(s => `<option value="${s}">${s}</option>`).join('')}
+                        </select>
+                        <button onclick="renderStats()"
+                            class="btn-holcim text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all">Sincronizar</button>
+                    </div>
+                </div>
+
+                <!-- KPI Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-holcim-teal/5 blur-[40px] -mr-12 -mt-12"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-holcim-teal/10 flex items-center justify-center border border-holcim-teal/20">
+                                <i data-lucide="users" class="text-holcim-teal"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total
+                                    Visitas</h4>
+                                <p id="kpi-total-vistas" class="text-2xl font-black text-white mt-1">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 blur-[40px] -mr-12 -mt-12"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+                                <i data-lucide="trending-up" class="text-emerald-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Pico de
+                                    Tráfico</h4>
+                                <p id="kpi-pico-trafico" class="text-2xl font-black text-white mt-1">Día 0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 blur-[40px] -mr-12 -mt-12"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
+                                <i data-lucide="briefcase" class="text-blue-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Contratistas
+                                </h4>
+                                <p id="kpi-porcentaje-contratistas" class="text-2xl font-black text-white mt-1">0%</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 blur-[40px] -mr-12 -mt-12"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
+                                <i data-lucide="clock" class="text-amber-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tiempo
+                                    Promedio</h4>
+                                <p id="kpi-tiempo-promedio" class="text-2xl font-black text-white mt-1">0.0h</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div
+                        class="glass p-10 rounded-[2.5rem] border border-white/5 relative overflow-hidden group min-h-[450px]">
+                        <div
+                            class="absolute top-0 right-0 w-64 h-64 bg-holcim-teal/5 blur-[80px] -mr-32 -mt-32 border-b">
+                        </div>
+                        <h3
+                            class="text-sm font-black text-slate-500 uppercase tracking-[0.3em] mb-8 flex items-center gap-3">
+                            <i data-lucide="bar-chart-2" size="18"></i> Distribución por Planta
+                        </h3>
+                        <div class="relative h-full pb-10">
+                            <canvas id="sitesChart"></canvas>
+                        </div>
+                    </div>
+                    <div
+                        class="glass p-10 rounded-[2.5rem] border border-white/5 relative overflow-hidden group min-h-[450px]">
+                        <div class="absolute top-0 left-0 w-64 h-64 bg-holcim-teal/5 blur-[80px] -ml-32 -mt-32">
+                        </div>
+                        <h3
+                            class="text-sm font-black text-slate-500 uppercase tracking-[0.3em] mb-8 flex items-center gap-3">
+                            <i data-lucide="pie-chart" size="18"></i> Segmentación Industrial
+                        </h3>
+                        <div class="relative h-full pb-10">
+                            <canvas id="typesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem] border border-white/5 relative overflow-hidden group">
+                    <div
+                        class="absolute bottom-0 right-0 w-[500px] h-[200px] bg-holcim-teal/5 blur-[100px] -mr-64 -mb-32">
+                    </div>
+                    <h3
+                        class="text-sm font-black text-slate-500 uppercase tracking-[0.3em] mb-8 flex items-center gap-3">
+                        <i data-lucide="trending-up" size="18"></i> Tendencia Mensual de Operaciones
+                    </h3>
+                    <div class="relative h-[300px]">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scanner Modal -->
+    <div id="scanner-modal"
+        class="fixed inset-0 z-[200] bg-slate-950/90 backdrop-blur-xl hidden flex flex-col items-center justify-center p-6 sm:p-10">
+        <div class="w-full max-w-lg space-y-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-extrabold font-brand text-white uppercase tracking-widest">Escáner de <span
+                            class="text-holcim-teal">Identidad</span></h2>
+                    <p class="text-slate-400 text-xs mt-1 uppercase tracking-widest font-medium opacity-70">Enfoque el
+                        código de la cédula o gafete</p>
+                </div>
+                <button onclick="closeScanner()"
+                    class="w-12 h-12 flex items-center justify-center bg-white/5 hover:bg-red-500 text-white rounded-2xl transition-all border border-white/10">
+                    <i data-lucide="x" size="24"></i>
+                </button>
+            </div>
+
+            <div class="relative aspect-square w-full bg-slate-900 rounded-[2.5rem] overflow-hidden border-2 border-holcim-teal/30 shadow-2xl shadow-holcim-teal/10"
+                id="reader">
+                <!-- Camera feed goes here -->
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-2/3 h-2/3 border-2 border-dashed border-holcim-teal/50 rounded-3xl animate-pulse">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass p-4 rounded-2xl flex flex-col items-center justify-center space-y-1">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Estado</span>
+                    <span id="scanner-status"
+                        class="text-[10px] font-bold text-holcim-teal uppercase tracking-widest">Esperando
+                        cámara...</span>
+                </div>
+                <div class="glass p-4 rounded-2xl flex flex-col items-center justify-center space-y-1">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Tipo</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">QR / Barcode</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-xl border border-white/10 px-10 py-5 rounded-[2.5rem] industrial-shadow transition-all duration-500 opacity-0 translate-y-10 pointer-events-none z-[100] flex items-center gap-5 min-w-[350px]">
+        <div id="toast-icon-wrapper" class="w-12 h-12 rounded-2xl flex items-center justify-center bg-blue-500/10">
+            <i id="toast-icon" data-lucide="check-circle" class="text-blue-500 w-6 h-6"></i>
+        </div>
+        <div class="flex flex-col">
+            <span id="toast-type"
+                class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 mb-0.5">Notificación</span>
+            <span id="toast-message" class="text-sm font-bold text-white uppercase tracking-wider"></span>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCRIPT -->
+    <script>
+        // --- Models/Defaults ---
+        const SITES = [
+            "Geocycle Administracion",
+            "Geocycle plataforma",
+            "Planta Cemento Cartago",
+            "Concretos San Juaquin",
+            "Concretos Guanacaste",
+            "Holcim Modular Solutions Alajuela",
+            "Logistica",
+            "Mina la Chilena",
+            "Readymix Cartago",
+            "SISTEMA GLOBAL (ADMIN)"
+        ];
+
+        const KEY_INVENTORY = {
+            "1": "Porton 1, 2, 3", "2": "Porton 1 Lubricacion", "3": "Porton 2 Horomil", "4": "Porton 3 Puzolana",
+            "5": "Porton GYM", "6": "Porton Caseta Principal", "7": "Porton Cefore y Auditorio", "8": "Comedor",
+            "9": "Quebrador Primario", "10": "Porton Cancha", "11": "Cefore", "12": "Auditorio",
+            "13": "Porton de Trailetas", "14": "Gimnasio", "15": "Biblioteca", "16": "Instituto Holcim",
+            "17": "Oficinas Nitidos", "18": "Vestidores", "19": "Puertas Caseta Principal", "20": "C.P. Sala Induccion / Sanitario",
+            "21": "C.P. Puerta Oficiales / Limpieza", "22": "Brazo Hidraulico", "23": "Servicio Caseta Principal", "24": "Porton De Silo Clinker",
+            "25": "Porton De MORADO", "26": "Porton del Parqueo", "27": "Bodega DE Agua Caseta Sur", "28": "Llaves Viejas Cefore",
+            "29": "Cepal", "30": "Bascula", "31": "CARTER Horomill", "32": "Porton Kiosco Parqueo Log",
+            "33": "Lateral Parqueo Logisti", "34": "Cadena Entrada Kiosco", "35": "Cuarto Lubricacion Horno", "36": "Llaves de Roldanas",
+            "37": "Porton Este Almacen Cepal", "38": "Puzolana", "39": "BOMBA LOURDES", "40": "BOMBA DE DULCE NOMBRE",
+            "41": "PROVEDURIA", "42": "ALMACEN CEPAL", "43": "DISPENSARIO", "44": "SUBESTACION",
+            "45": "LOJISTICA / KIOSKO", "46": "PLANTA ELECTRICA ADMINISTRATIVO", "47": "EDIFICIO ADMINISTRATIVO", "48": "OFICINA T.I",
+            "49": "OFICINA SALA DE CONTROL", "50": "CUARTO ELECTRICO", "51": "BODEGA TORRE -GEOCYCLE", "52": "DESPACHO INTERNO",
+            "53": "TOOL ROOM", "54": "TALLER LUBRICACION", "55": "CAUDALIMETRO", "56": "LAB. CUARTO CHILLER",
+            "57": "BOMBA DE AGUA CUARTO CHILLER", "58": "AGUJAS / CONTROL DOPING", "59": "MINA / J01-411", "60": "SUPERVISORES 111-414",
+            "61": "TOYOTA LANCRUISER 191-141", "62": "KIA-111-413", "63": "SUZUKI", "64": "MINAS EXTERNAS",
+            "65": "ALMACEN", "66": "SALA SERVIDORES", "67": "PICKUP GRIS HYS", "68": "MONTA CARGAS PEQUEÑO",
+            "69": "COMPRESORES", "70": "OFICINA MANT MEC", "71": "SILO CLINKER", "72": "SILO 10",
+            "73": "MONTA CARGA GRANDE", "74": "ASEGRUPO HOLCIM", "75": "TALLER CEPAL", "76": "Polvorin (Preventivo)",
+            "77": "AGV - 5959", "78": "AGV - 6730", "79": "AGV - 0864 Kia", "80": "CL - 369088",
+            "81": "Kia viejo", "82": "Toyota Land Cruiser", "83": "Canteras externas", "84": "Supervisores",
+            "85": "191 - 411", "86": "Polvorin", "87": "Caseta sur", "88": "Llaves Smurfit",
+            "89": "Westerial", "90": "Porton sur Horno", "91": "Sistema de agua potable", "92": "Grupo Rio"
+        };
+
+        // Initialize Data
+        let visitors = []; // Now loaded from IndexedDB
+        let users = JSON.parse(localStorage.getItem('sa_users')) || [];
+        if (!users.find(u => u.email === 'jorgemolinabonilla@gmail.com')) {
+            users.push({ email: 'jorgemolinabonilla@gmail.com', pass: '1234', site: 'SISTEMA GLOBAL (ADMIN)', profile: 'ADMIN' });
+        }
+        let currentUser = JSON.parse(localStorage.getItem('sa_session')) || null;
+
+        // --- Database Logic (IndexedDB) ---
+        const DB_NAME = 'SecureAccessDB';
+        const DB_VERSION = 2;
+        const STORE_NAME = 'visitors';
+        let db;
+
+        // --- Firebase Configuration & Sync ---
+        const firebaseConfig = {
+            apiKey: "REPLACE_WITH_YOUR_API_KEY",
+            authDomain: "REPLACE_WITH_YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
+            storageBucket: "REPLACE_WITH_YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "REPLACE_WITH_YOUR_SENDER_ID",
+            appId: "REPLACE_WITH_YOUR_APP_ID"
+        };
+
+        let isFirebaseActive = false;
+        let dbFirestore;
+
+        try {
+            if (firebaseConfig.apiKey !== "REPLACE_WITH_YOUR_API_KEY") {
+                firebase.initializeApp(firebaseConfig);
+                dbFirestore = firebase.firestore();
+                isFirebaseActive = true;
+                console.log("🔥 Firebase Global Database Active");
+            }
+        } catch (e) {
+            console.error("Firebase Init Error", e);
+        }
+
+        const initDB = () => {
+            // ... existing IndexedDB init ...
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onerror = (e) => reject(e);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains('inductions')) {
+                        db.createObjectStore('inductions', { keyPath: 'idNumber' });
+                    }
+                    if (!db.objectStoreNames.contains('key_loans')) {
+                        db.createObjectStore('key_loans', { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    if (isFirebaseActive) {
+                        setupRealtimeSync();
+                        updateFirebaseUI(true);
+                    } else {
+                        updateFirebaseUI(false);
+                    }
+                    resolve(db);
+                };
+            });
+        };
+
+        function updateFirebaseUI(active) {
+            const badge = document.getElementById('firebase-status-badge');
+            if (!badge) return;
+            if (active) {
+                badge.className = "px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20";
+                badge.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Firebase: Global Sync';
+            } else {
+                badge.className = "px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 bg-amber-500/10 text-amber-500 border border-amber-500/20";
+                badge.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-amber-500"></div> Firebase: Local Mode';
+            }
+        }
+
+        function setupRealtimeSync() {
+            // Sync Visitors
+            dbFirestore.collection("visitors").onSnapshot((snapshot) => {
+                snapshot.docChanges().forEach(async (change) => {
+                    const data = change.doc.data();
+                    if (change.type === "added" || change.type === "modified") {
+                        await saveVisitorLocal(data);
+                    }
+                });
+                refreshDataFromLocal();
+            });
+
+            // Sync Inductions
+            dbFirestore.collection("inductions").onSnapshot((snapshot) => {
+                snapshot.docChanges().forEach(async (change) => {
+                    const data = change.doc.data();
+                    if (change.type === "added" || change.type === "modified") {
+                        await saveInductionLocal(data);
+                    }
+                });
+            });
+
+            // Sync Key Loans
+            dbFirestore.collection("key_loans").onSnapshot((snapshot) => {
+                snapshot.docChanges().forEach(async (change) => {
+                    const data = change.doc.data();
+                    if (change.type === "added" || change.type === "modified") {
+                        await saveKeyLoanLocal(data);
+                    }
+                });
+            });
+        }
+
+        async function refreshDataFromLocal() {
+            visitors = await getAllVisitorsLocal();
+            visitors.sort((a, b) => new Date(b.entryTime) - new Date(a.entryTime));
+            if (document.getElementById('section-register') && !document.getElementById('section-register').classList.contains('hidden')) {
+                renderDashboard();
+                renderRecent();
+            }
+        }
+
+        const getAllVisitorsLocal = () => {
+            return new Promise((resolve) => {
+                const transaction = db.transaction([STORE_NAME], 'readonly');
+                const store = transaction.objectStore(STORE_NAME);
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+            });
+        };
+
+        const getAllVisitors = async () => {
+            return isFirebaseActive ? await getFirestoreData("visitors") : await getAllVisitorsLocal();
+        };
+
+        const saveVisitorLocal = (visitor) => {
+            return new Promise((resolve) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+                store.put(visitor);
+                transaction.oncomplete = () => resolve();
+            });
+        };
+
+        const saveVisitor = async (visitor) => {
+            if (isFirebaseActive) {
+                await dbFirestore.collection("visitors").doc(visitor.id).set(visitor);
+            }
+            await saveVisitorLocal(visitor);
+            logActivity(`${visitor.exitTime ? 'Salida' : 'Ingreso'} de ${visitor.fullName} (${visitor.visitorType})`);
+        };
+
+        const getInduction = (idNumber) => {
+            return new Promise((resolve) => {
+                const transaction = db.transaction(['inductions'], 'readonly');
+                const store = transaction.objectStore('inductions');
+                const request = store.get(idNumber);
+                request.onsuccess = () => resolve(request.result);
+            });
+        };
+
+        const saveInductionLocal = (induction) => {
+            return new Promise((resolve) => {
+                const transaction = db.transaction(['inductions'], 'readwrite');
+                const store = transaction.objectStore('inductions');
+                store.put(induction);
+                transaction.oncomplete = () => resolve();
+            });
+        };
+
+        const saveInductionDB = async (induction) => {
+            if (isFirebaseActive) {
+                await dbFirestore.collection("inductions").doc(induction.idNumber).set(induction);
+            }
+            await saveInductionLocal(induction);
+            logActivity(`Nueva inducción: ${induction.idNumber}`);
+        };
+
+        const getAllInductionsLocal = () => {
+            return new Promise((resolve) => {
+                if (!db.objectStoreNames.contains('inductions')) return resolve([]);
+                const transaction = db.transaction(['inductions'], 'readonly');
+                const store = transaction.objectStore('inductions');
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+            });
+        };
+
+        const getAllInductions = async () => {
+            return isFirebaseActive ? await getFirestoreData("inductions") : await getAllInductionsLocal();
+        };
+
+        const saveKeyLoanLocal = (loan) => {
+            return new Promise((resolve) => {
+                const transaction = db.transaction(['key_loans'], 'readwrite');
+                const store = transaction.objectStore('key_loans');
+                store.put(loan);
+                transaction.oncomplete = () => resolve();
+            });
+        };
+
+        const saveKeyLoan = async (loan) => {
+            if (isFirebaseActive) {
+                await dbFirestore.collection("key_loans").doc(loan.id).set(loan);
+            }
+            await saveKeyLoanLocal(loan);
+        };
+
+        const getAllKeyLoansLocal = () => {
+            return new Promise((resolve) => {
+                if (!db.objectStoreNames.contains('key_loans')) return resolve([]);
+                const transaction = db.transaction(['key_loans'], 'readonly');
+                const store = transaction.objectStore('key_loans');
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+            });
+        };
+
+        const getAllKeyLoans = async () => {
+            return isFirebaseActive ? await getFirestoreData("key_loans") : await getAllKeyLoansLocal();
+        };
+
+        async function getFirestoreData(collection) {
+            const snapshot = await dbFirestore.collection(collection).get();
+            return snapshot.docs.map(doc => doc.data());
+        }
+
+        const deleteOldReconds = () => {
+            const sixMonthsAgo = new Date();
+            sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.openCursor();
+            request.onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    if (new Date(cursor.value.entryTime) < sixMonthsAgo) {
+                        store.delete(cursor.key);
+                    }
+                    cursor.continue();
+                }
+            };
+        };
+
+        async function startup() {
+            // Register Service Worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').then(() => {
+                    console.log('Service Worker Registered');
+                });
+            }
+
+            await initDB();
+
+            // Migration from LocalStorage
+            let oldData = JSON.parse(localStorage.getItem('sa_visitors'));
+            if (oldData && oldData.length > 0) {
+                for (const v of oldData) await saveVisitor(v);
+                localStorage.removeItem('sa_visitors'); // Done
+            }
+
+            if (isFirebaseActive) {
+                // Sync Activity Logs
+                dbFirestore.collection("activity_logs").orderBy("timestamp", "desc").limit(50).onSnapshot(snapshot => {
+                    activityLogs = snapshot.docs.map(doc => doc.data());
+                    renderActivityLog();
+                });
+
+                // Sync Users
+                dbFirestore.collection("users").onSnapshot(snapshot => {
+                    users = snapshot.docs.map(doc => doc.data());
+                    if (!users.find(u => u.email === 'jorgemolinabonilla@gmail.com')) {
+                        users.push({ email: 'jorgemolinabonilla@gmail.com', pass: '1234', site: 'SISTEMA GLOBAL (ADMIN)', profile: 'ADMIN' });
+                    }
+                    renderUsers();
+                });
+            }
+
+            deleteOldReconds();
+            visitors = await getAllVisitors();
+            visitors.sort((a, b) => new Date(b.entryTime) - new Date(a.entryTime));
+
+            // Force update for master admin to Global site if it was on Planta Cemento
+            const masterAdmin = users.find(u => u.email === 'jorgemolinabonilla@gmail.com');
+            if (masterAdmin && masterAdmin.site === 'Planta Cemento Cartago') {
+                masterAdmin.site = 'SISTEMA GLOBAL (ADMIN)';
+                if (currentUser && currentUser.email === masterAdmin.email) currentUser.site = masterAdmin.site;
+                persist();
+            }
+
+            checkAuth();
+
+            // Initial Dashboard/Recent load
+            if (currentUser) {
+                renderInductions();
+                renderRecent();
+                renderDashboard();
+            }
+        }
+
+        const persist = () => {
+            localStorage.setItem('sa_users', JSON.stringify(users));
+            if (isFirebaseActive) {
+                users.forEach(u => {
+                    dbFirestore.collection("users").doc(u.email).set(u);
+                });
+            }
+            localStorage.setItem('sa_session', JSON.stringify(currentUser));
+        };
+
+        // --- Auth Logic ---
+        const loginForm = document.getElementById('login-form');
+        const loginContainer = document.getElementById('login-container');
+        const appContent = document.getElementById('app-content');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+
+            const user = users.find(u => u.email === email && u.pass === pass);
+            if (user) {
+                currentUser = user;
+                persist();
+                checkAuth();
+                showToast(`Bienvenido, ${email}`);
+                logActivity("Inicio de sesión");
+            } else {
+                showToast("Credenciales incorrectas", "alert-triangle");
+            }
+        });
+
+        function showRecovery() {
+            const email = prompt("Ingrese su correo electrónico para recuperación de contraseña:");
+            if (!email) return;
+
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
+            if (user) {
+                showToast("Instrucciones enviadas al correo institucional", "send");
+            } else {
+                showToast("Correo no registrado en el sistema", "alert-circle");
+            }
+        }
+
+        function checkAuth() {
+            if (currentUser) {
+                loginContainer.classList.add('hidden');
+                appContent.classList.remove('hidden-auth');
+                document.getElementById('nav-site-name').innerText = `Sitio: ${currentUser.site}`;
+
+                // RBAC Tab Visibility - Handle legacy sessions
+                if (!currentUser.profile) {
+                    currentUser.profile = currentUser.isAdmin ? 'ADMIN' : 'OFICIAL';
+                    persist();
+                }
+
+                const isAdmin = currentUser.profile === 'ADMIN';
+                const isOficial = currentUser.profile === 'OFICIAL';
+
+                document.getElementById('tab-admin').classList.toggle('hidden', !isAdmin);
+                document.getElementById('tab-stats').classList.toggle('hidden', !isAdmin);
+                document.getElementById('tab-inductions').classList.toggle('hidden', !isAdmin && !isOficial);
+                document.getElementById('tab-keys').classList.toggle('hidden', !isAdmin && !isOficial);
+
+                if (isAdmin) initAdminForm();
+
+                // Setup Key Loan Form
+                const keyForm = document.getElementById('key-loan-form');
+                const keyIdInput = document.getElementById('loan-key-id');
+                const keyNameInput = document.getElementById('loan-key-name');
+                const keyAutocomplete = document.getElementById('key-autocomplete');
+
+                if (keyIdInput && !keyIdInput.dataset.listener) {
+                    keyIdInput.addEventListener('input', (e) => {
+                        const query = e.target.value.trim();
+                        if (!query) { keyAutocomplete.classList.add('hidden'); return; }
+
+                        const matches = Object.entries(KEY_INVENTORY)
+                            .filter(([id, name]) => id.includes(query) || name.toLowerCase().includes(query.toLowerCase()))
+                            .slice(0, 5);
+
+                        if (matches.length > 0) {
+                            keyAutocomplete.innerHTML = matches.map(([id, name]) => `
+                                <div class="p-3 hover:bg-white/10 cursor-pointer border-b border-white/5 last:border-0" onclick="selectKey('${id}', '${name}')">
+                                    <div class="font-bold text-white text-xs">#${id}</div>
+                                    <div class="text-[10px] text-slate-400 uppercase tracking-tighter">${name}</div>
+                                </div>
+                            `).join('');
+                            keyAutocomplete.classList.remove('hidden');
+                        } else keyAutocomplete.classList.add('hidden');
+                    });
+                    keyIdInput.dataset.listener = "true";
+                }
+
+                window.selectKey = (id, name) => {
+                    const idInput = document.getElementById('loan-key-id');
+                    const nameInput = document.getElementById('loan-key-name');
+                    idInput.value = id;
+                    nameInput.value = name;
+                    document.getElementById('key-autocomplete').classList.add('hidden');
+
+                    // Granular security restrictions
+                    if (['2', '3', '4'].includes(id)) {
+                        showToast("SOLO PERSONAL CORPORATIVO HOLCIM PUEDE RETIRAR ESTA LLAVE", "shield-alert", "warning", 0);
+                    } else if (['76', '86'].includes(id)) {
+                        showToast("SOLO SUPERVISORES DE MINA PUEDEN AUTORIZAR EL ACCESO A ESTA LLAVE", "shield-alert", "warning", 0);
+                    } else if (['44', '66'].includes(id)) {
+                        showToast("ESTA LLAVE REQUIERE AUTORIZACIÓN DEL PERSONAL DE MANTENIMIENTO ELÉCTRICO", "shield-alert", "warning", 0);
+                    } else if (id === '48') {
+                        showToast("ESTA LLAVE REQUIERE AUTORIZACIÓN EXCLUSIVA DE PERSONAL DE TI", "shield-alert", "warning", 0);
+                    } else {
+                        hideToast();
+                    }
+                };
+
+                if (keyForm && !keyForm.dataset.listener) {
+                    keyForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const loan = {
+                            id: crypto.randomUUID(),
+                            idKey: document.getElementById('loan-key-id').value,
+                            keyName: document.getElementById('loan-key-name').value,
+                            applicantName: document.getElementById('loan-applicant').value,
+                            officerName: document.getElementById('loan-officer').value,
+                            loanTime: new Date().toISOString(),
+                            returnTime: null,
+                            site: currentUser.site
+                        };
+                        await saveKeyLoan(loan);
+                        keyForm.reset();
+                        showToast("Préstamo registrado");
+                        renderKeys();
+                    });
+                    keyForm.dataset.listener = "true";
+                }
+
+                // Setup Visitor Site Selector for Global Admin
+                const regSiteContainer = document.getElementById('reg-site-container');
+                if (currentUser.site === 'SISTEMA GLOBAL (ADMIN)') {
+                    regSiteContainer.innerHTML = `
+                        <label class="text-xs font-bold text-slate-400 uppercase">Registrar en Sitio</label>
+                        <select id="reg-target-site" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white outline-none">
+                            ${SITES.filter(s => s !== 'SISTEMA GLOBAL (ADMIN)').map(s => `<option value="${s}">${s}</option>`).join('')}
+                        </select>
+                    `;
+                    regSiteContainer.classList.remove('hidden');
+                } else {
+                    regSiteContainer.classList.add('hidden');
+                }
+
+                switchTab('register');
+                lucide.createIcons();
+            } else {
+                loginContainer.classList.remove('hidden');
+                appContent.classList.add('hidden-auth');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            persist();
+            checkAuth();
+            window.location.reload();
+        }
+
+        // --- Administration ---
+        const userForm = document.getElementById('admin-user-form');
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('new-user-email').value;
+            const pass = document.getElementById('new-user-pass').value;
+            const site = document.getElementById('new-user-site').value;
+            const profile = document.getElementById('new-user-profile').value;
+
+            if (users.find(u => u.email === email)) {
+                showToast("El usuario ya existe", "alert-circle");
+                return;
+            }
+
+            users.push({ email, pass, site, profile });
+            persist();
+            renderUsers();
+            userForm.reset();
+            showToast("Usuario creado con éxito");
+            logActivity(`Usuario creado: ${email} (${profile})`);
+        });
+
+        function resetUserPassword(index) {
+            const u = users[index];
+            const newPass = prompt(`Ingrese nueva contraseña para ${u.email}:`, "");
+            if (newPass) {
+                u.pass = newPass;
+                persist();
+                showToast("Contraseña actualizada", "key", "success");
+                logActivity(`Contraseña restablecida para: ${u.email}`);
+            }
+        }
+
+        function renderUsers() {
+            const body = document.getElementById('user-list-body');
+            body.innerHTML = users.map((u, i) => `
+                <tr class="hover:bg-slate-800 transition-colors">
+                    <td class="p-3 text-sm">${u.email}</td>
+                    <td class="p-3 text-slate-400 text-sm">${u.site}</td>
+                    <td class="p-3 text-[9px] font-bold">
+                        <span class="${u.profile === 'ADMIN' ? 'bg-blue-900/40 text-blue-400' : (u.profile === 'OFICIAL' ? 'bg-emerald-900/40 text-emerald-400' : 'bg-slate-700 text-slate-400')} px-2 py-0.5 rounded-full">
+                            ${u.profile}
+                        </span>
+                    </td>
+                    <td class="p-3 text-right flex items-center justify-end gap-2">
+                        <button onclick="resetUserPassword(${i})" 
+                            class="bg-blue-500/10 hover:bg-blue-500 text-blue-500 hover:text-white px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1">
+                            <i data-lucide="key" size="12"></i> CLAVE
+                        </button>
+                        ${u.email !== 'jorgemolinabonilla@gmail.com' ? `
+                            <button onclick="deleteUser(${i})" 
+                                class="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1">
+                                <i data-lucide="trash" size="12"></i> ELIMINAR
+                            </button>` : '<span class="text-[10px] text-slate-600 italic">Protegido</span>'}
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function initAdminForm() {
+            const siteSelect = document.getElementById('new-user-site');
+            if (siteSelect) {
+                siteSelect.innerHTML = SITES.map(s => `<option value="${s}">${s}</option>`).join('');
+            }
+        }
+
+        function deleteUser(index) {
+            if (confirm("¿Eliminar este usuario?")) {
+                const email = users[index].email;
+                users.splice(index, 1);
+                persist();
+                renderUsers();
+                logActivity(`Usuario eliminado: ${email}`);
+            }
+        }
+
+        // --- Activity Log ---
+        let activityLogs = JSON.parse(localStorage.getItem('holcim_activity') || '[]');
+        function logActivity(action) {
+            const log = {
+                id: crypto.randomUUID(),
+                user: currentUser?.email || 'SISTEMA',
+                site: currentUser?.site || 'N/A',
+                action,
+                timestamp: new Date().toISOString()
+            };
+            if (isFirebaseActive) {
+                dbFirestore.collection("activity_logs").doc(log.id).set(log);
+            }
+            activityLogs.unshift(log);
+            if (activityLogs.length > 500) activityLogs.pop();
+            localStorage.setItem('holcim_activity', JSON.stringify(activityLogs));
+            renderActivityLog();
+        }
+
+        function renderActivityLog() {
+            const body = document.getElementById('activity-log-body');
+            if (!body) return;
+            const search = document.getElementById('activity-log-search')?.value.toLowerCase() || "";
+            const filtered = activityLogs.filter(l =>
+                l.user.toLowerCase().includes(search) ||
+                l.action.toLowerCase().includes(search) ||
+                l.site.toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                body.innerHTML = '<div class="p-10 text-center text-slate-500 italic opacity-40 text-xs">No se encontraron registros de actividad</div>';
+                return;
+            }
+
+            body.innerHTML = filtered.map(l => `
+                <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-holcim-teal/20 transition-all group">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-holcim-teal/10 flex items-center justify-center font-bold text-[10px] text-holcim-teal">
+                                ${l.user.substring(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-bold text-white">${l.user}</div>
+                                <div class="text-[9px] text-slate-500 uppercase tracking-widest">${l.site}</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono text-slate-600">${new Date(l.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="text-xs text-slate-400 pl-10">${l.action}</div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- Induction Logic ---
+        const inductionForm = document.getElementById('induction-form');
+        if (inductionForm) {
+            inductionForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const idNumber = document.getElementById('ind-id-number').value;
+                const date = document.getElementById('ind-date').value;
+                await saveInductionDB({ idNumber, date });
+                showToast("Inducción registrada para " + idNumber, "check-circle", "success");
+
+                // Real-time update for registration form alert
+                const currentId = document.getElementById('idNumber').value.trim();
+                if (currentId === idNumber) handleIdInput(currentId);
+
+                inductionForm.reset();
+                renderInductions();
+            });
+        }
+
+        async function renderInductions() {
+            const list = await getAllInductions();
+            const body = document.getElementById('induction-list-body');
+            if (!body) return;
+
+            const oneYearAgo = new Date();
+            oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+            body.innerHTML = list.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10).map(i => {
+                const isValid = new Date(i.date) >= oneYearAgo;
+                return `
+                    <tr>
+                        <td class="p-3">${i.idNumber}</td>
+                        <td class="p-3 text-slate-400">${i.date}</td>
+                        <td class="p-3"><span class="${isValid ? 'text-emerald-500' : 'text-red-500'} font-bold">${isValid ? 'VIGENTE' : 'VENCIDA'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function renderAdminInductions() {
+            const list = await getAllInductions();
+            const search = document.getElementById('admin-induction-search').value.toLowerCase();
+            const body = document.getElementById('admin-induction-body');
+            if (!body) return;
+
+            const filtered = list.filter(i =>
+                i.idNumber.toLowerCase().includes(search)
+            ).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const oneYearAgo = new Date();
+            oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+            body.innerHTML = filtered.map(i => {
+                const isValid = new Date(i.date) >= oneYearAgo;
+                return `
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="p-5 font-mono text-holcim-teal font-bold">${i.idNumber}</td>
+                        <td class="p-5">
+                            <span class="${isValid ? 'text-emerald-500 bg-emerald-500/10' : 'text-red-500 bg-red-500/10'} px-2 py-1 rounded-lg font-bold text-[10px]">
+                                ${isValid ? 'VIGENTE' : 'VENCIDA'}
+                            </span>
+                        </td>
+                        <td class="p-5 text-slate-400">${i.date}</td>
+                        <td class="p-5 text-right">
+                            <button onclick="deleteInduction('${i.idNumber}')" 
+                                class="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ml-auto">
+                                <i data-lucide="trash-2" size="12"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            if (filtered.length === 0) {
+                body.innerHTML = '<tr><td colspan="4" class="p-10 text-center text-slate-500 italic">No se encontraron registros</td></tr>';
+            }
+            lucide.createIcons();
+        }
+
+        async function deleteInduction(idNumber) {
+            if (confirm(`¿Eliminar registro de inducción para ${idNumber}?`)) {
+                const db = await initDB();
+                const tx = db.transaction('inductions', 'readwrite');
+                await tx.objectStore('inductions').delete(idNumber);
+                showToast("Registro eliminado");
+                logActivity(`Inducción eliminada: ${idNumber}`);
+                renderAdminInductions();
+                renderInductions();
+                handleIdInput(document.getElementById('idNumber').value.trim());
+            }
+        }
+
+        // --- Core Application Logic ---
+        const visitorForm = document.getElementById('visitor-form');
+        const idInput = document.getElementById('idNumber');
+        const idAutocomplete = document.getElementById('id-autocomplete');
+
+        visitorForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const targetSite = document.getElementById('reg-target-site')?.value || currentUser.site;
+            const newEntry = {
+                id: crypto.randomUUID(),
+                site: targetSite,
+                visitorType: document.getElementById('visitorType').value,
+                department: document.getElementById('department').value,
+                idNumber: document.getElementById('idNumber').value,
+                fullName: document.getElementById('fullName').value,
+                company: document.getElementById('company').value,
+                personToVisit: document.getElementById('personToVisit').value,
+                reason: document.getElementById('reason').value,
+                vehiclePlate: document.getElementById('vehiclePlate').value || 'N/A',
+                internalId: document.getElementById('internalId').value,
+                safetyInduction: document.getElementById('safetyInduction').checked,
+                entryTime: new Date().toISOString(),
+                exitTime: null
+            };
+
+            await saveVisitor(newEntry);
+            visitors.unshift(newEntry);
+
+            showToast("Visitante registrado en " + currentUser.site);
+            visitorForm.reset();
+            renderRecent();
+            renderDashboard();
+        });
+
+        async function lookupName(id) {
+            if (id.length < 9 || id.length > 12) return;
+            const nameInput = document.getElementById('fullName');
+            const originalPlaceholder = nameInput.placeholder;
+
+            try {
+                nameInput.placeholder = "Consultando registro civil...";
+                nameInput.classList.add('animate-pulse');
+
+                const response = await fetch(`https://api.hacienda.go.cr/fe/ae?identificacion=${id}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.nombre) {
+                        nameInput.value = data.nombre;
+                        showToast("Usuario registrado");
+                    }
+                }
+            } catch (error) {
+                console.error("Lookup error:", error);
+            } finally {
+                nameInput.placeholder = originalPlaceholder;
+                nameInput.classList.remove('animate-pulse');
+            }
+        }
+
+        let lookupTimeout;
+        idInput.addEventListener('input', async (e) => {
+            handleIdInput(e.target.value.trim());
+        });
+
+        document.getElementById('visitorType').addEventListener('change', () => {
+            handleIdInput(document.getElementById('idNumber').value.trim());
+        });
+
+        async function handleIdInput(query) {
+            if (query.length < 3) {
+                idAutocomplete.classList.add('hidden');
+                hideToast();
+                return;
+            }
+
+            // Automatic name lookup from Hacienda (debounced)
+            clearTimeout(lookupTimeout);
+            if (query.length >= 9) {
+                lookupTimeout = setTimeout(() => lookupName(query), 800);
+            }
+
+            // Check induction status
+            const induction = await getInduction(query);
+            const checkLabel = document.querySelector('label[for="safetyInduction"]');
+            const checkInput = document.getElementById('safetyInduction');
+
+            if (induction) {
+                const oneYearAgo = new Date();
+                oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+                const isValid = new Date(induction.date) >= oneYearAgo;
+
+                if (isValid) {
+                    checkInput.checked = true;
+                    checkLabel.innerHTML = `<span class="text-emerald-500 font-bold flex items-center gap-1"><i data-lucide="shield-check" size="14"></i> Inducción Vigente (${induction.date})</span>`;
+                    showToast("Persona con inducción al día", "shield-check", "success", 3000);
+                } else {
+                    checkInput.checked = false;
+                    checkLabel.innerHTML = `<span class="text-red-500 font-bold flex items-center gap-1"><i data-lucide="shield-alert" size="14"></i> Inducción VENCIDA (${induction.date})</span>`;
+                    showToast("Persona sin inducción de seguridad", "alert-triangle", "warning", 0);
+                }
+            } else {
+                checkInput.checked = false;
+                checkLabel.innerHTML = `<span class="text-slate-400">¿Cuenta con video de inducción de seguridad obligatorio?</span>`;
+                showToast("Persona sin inducción de seguridad", "alert-triangle", "warning", 0);
+            }
+            lucide.createIcons();
+
+            const matches = Array.from(new Set(visitors.filter(v => v.idNumber.includes(query)).map(v => v.idNumber)))
+                .map(id => visitors.find(v => v.idNumber === id)).slice(0, 5);
+
+            if (matches.length > 0) {
+                idAutocomplete.innerHTML = matches.map(m => `
+                    <div class="p-3 hover:bg-slate-700 cursor-pointer border-b border-slate-700 last:border-0" onclick="fillFromHistory('${m.idNumber}')">
+                        <div class="font-bold text-white text-sm">${m.fullName}</div>
+                        <div class="text-[10px] text-slate-400">${m.idNumber} | ${m.company}</div>
+                    </div>
+                `).join('');
+                idAutocomplete.classList.remove('hidden');
+            } else idAutocomplete.classList.add('hidden');
+        }
+
+        function fillFromHistory(id) {
+            const m = visitors.find(v => v.idNumber === id);
+            document.getElementById('idNumber').value = m.idNumber;
+            document.getElementById('fullName').value = m.fullName;
+            document.getElementById('company').value = m.company;
+            idAutocomplete.classList.add('hidden');
+        }
+
+        async function markExit(id) {
+            const v = visitors.find(v => v.id === id);
+            v.exitTime = new Date().toISOString();
+            await saveVisitor(v);
+            showToast("Salida registrada");
+            renderDashboard();
+            renderRecent();
+        }
+
+        function renderRecent() {
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+            const local = visitors.filter(v => isGlobal || v.site === currentUser.site).slice(0, 5);
+            document.getElementById('recent-list').innerHTML = local.map(v => `
+                <div class="flex items-center justify-between p-3 bg-slate-800/40 rounded-xl border border-slate-700/50">
+                    <div>
+                        <div class="font-medium text-[13px]">${v.fullName}</div>
+                        <div class="text-[10px] text-slate-500">${new Date(v.entryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                    </div>
+                    <div class="text-[10px] font-bold ${v.exitTime ? 'text-slate-500' : 'text-emerald-500'}">${v.exitTime ? 'SALIÓ' : 'ACTIVO'}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderDashboard() {
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+            const active = visitors.filter(v => (isGlobal || v.site === currentUser.site) && v.exitTime === null);
+            document.getElementById('stat-active').innerText = active.length;
+            const limit = new Date(); limit.setHours(limit.getHours() - 8);
+            const alerts = active.filter(v => new Date(v.entryTime) < limit);
+            document.getElementById('stat-alert').innerText = alerts.length;
+
+            document.getElementById('no-active-msg').classList.toggle('hidden', active.length > 0);
+            document.getElementById('active-visitors-table').innerHTML = active.map(v => {
+                const isAlert = new Date(v.entryTime) < limit;
+                return `
+                    <tr class="${isAlert ? 'bg-red-900/5' : ''} hover:bg-slate-800/40">
+                        <td class="p-4 font-mono text-blue-400 font-bold">${v.internalId}</td>
+                        <td class="p-4"><div class="font-bold">${v.fullName} ${isAlert ? '<span class="ml-1 px-1 bg-red-600 text-white rounded text-[8px] animate-pulse">!H8</span>' : ''}</div><div class="text-[10px] text-slate-500">${v.company} (${v.department})</div></td>
+                        <td class="p-4 text-xs">${new Date(v.entryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                        <td class="p-4 text-xs text-slate-400 max-w-[150px] truncate">${v.reason}</td>
+                        <td class="p-4"><button onclick="markExit('${v.id}')" class="bg-red-600/10 hover:bg-red-600 text-red-500 hover:text-white px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all">SALIDA</button></td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderReports() {
+            const fFrom = document.getElementById('filter-from').value;
+            const fTo = document.getElementById('filter-to').value;
+            const fSearch = document.getElementById('filter-search').value.toLowerCase();
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+
+            let filtered = visitors;
+            if (!isGlobal) filtered = filtered.filter(v => v.site === currentUser.site);
+            if (fFrom) filtered = filtered.filter(v => new Date(v.entryTime) >= new Date(fFrom));
+            if (fTo) { let d = new Date(fTo); d.setHours(23, 59, 59); filtered = filtered.filter(v => new Date(v.entryTime) <= d); }
+            if (fSearch) filtered = filtered.filter(v => v.fullName.toLowerCase().includes(fSearch) || v.company.toLowerCase().includes(fSearch) || v.idNumber.includes(fSearch));
+
+            document.getElementById('reports-body').innerHTML = filtered.map(v => `
+                <tr class="hover:bg-slate-800/20">
+                    <td class="p-4">${new Date(v.entryTime).toLocaleDateString()}</td>
+                    <td class="p-4 text-slate-500 font-medium">${v.site}</td>
+                    <td class="p-4"><b>${v.fullName}</b><br><small>${v.idNumber}</small></td>
+                    <td class="p-4">${v.company}<br><small class="text-slate-500">${v.department}</small></td>
+                    <td class="p-4 font-mono">${v.internalId}</td>
+                    <td class="p-4">${new Date(v.entryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                    <td class="p-4 ${v.exitTime ? '' : 'text-emerald-500 font-bold'}">${v.exitTime ? new Date(v.exitTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'PRESENTE'}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function renderKeys() {
+            const allLoans = await getAllKeyLoans();
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+
+            // Filter by site
+            const siteLoans = allLoans.filter(l => isGlobal || l.site === currentUser.site);
+
+            // Filter Actives vs History
+            const activeLoans = siteLoans.filter(l => !l.returnTime);
+            const historyLoans = siteLoans.filter(l => l.returnTime);
+
+            // Render Actives
+            const activeBody = document.getElementById('active-keys-body');
+            activeBody.innerHTML = activeLoans.map(l => `
+                <tr class="hover:bg-slate-800">
+                    <td class="p-4 font-bold text-blue-400">#${l.idKey}</td>
+                    <td class="p-4">${l.keyName}</td>
+                    <td class="p-4">${l.applicantName}</td>
+                    <td class="p-4 text-slate-400">${new Date(l.loanTime).toLocaleTimeString()}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="returnKey('${l.id}')" 
+                            class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg font-bold flex items-center gap-1 ml-auto">
+                            <i data-lucide="check" size="12"></i> RECIBIR
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Filter History by Date and Search
+            const filterDate = document.getElementById('key-filter-date').value;
+            const filterSearch = document.getElementById('key-filter-search').value.toLowerCase();
+
+            let filteredHistory = historyLoans;
+            if (filterDate) filteredHistory = filteredHistory.filter(l => l.loanTime.startsWith(filterDate));
+            if (filterSearch) filteredHistory = filteredHistory.filter(l =>
+                l.idKey.toLowerCase().includes(filterSearch) ||
+                l.keyName.toLowerCase().includes(filterSearch) ||
+                l.applicantName.toLowerCase().includes(filterSearch)
+            );
+
+            if (!filterDate && !filterSearch) filteredHistory = filteredHistory.slice(-20); // Last 20 if no filters
+
+            const historyBody = document.getElementById('key-history-body');
+            historyBody.innerHTML = filteredHistory.map(l => `
+                <tr class="hover:bg-slate-800">
+                    <td class="p-4 text-slate-400">${new Date(l.loanTime).toLocaleDateString()}</td>
+                    <td class="p-4 font-bold">#${l.idKey} - ${l.keyName}</td>
+                    <td class="p-4">${new Date(l.loanTime).toLocaleTimeString()}</td>
+                    <td class="p-4">${new Date(l.returnTime).toLocaleTimeString()}</td>
+                    <td class="p-4 text-slate-400 italic">${l.officerName}</td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        async function returnKey(id) {
+            const allLoans = await getAllKeyLoans();
+            const loan = allLoans.find(l => l.id === id);
+            if (loan) {
+                loan.returnTime = new Date().toISOString();
+                await saveKeyLoan(loan);
+                showToast("Llave recibida con éxito");
+                renderKeys();
+            }
+        }
+
+        async function renderKeyReports() {
+            renderKeys();
+        }
+
+        async function exportKeyLoansToExcel() {
+            const allLoans = await getAllKeyLoans();
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+            const siteLoans = allLoans.filter(l => isGlobal || l.site === currentUser.site);
+
+            const ws = XLSX.utils.json_to_sheet(siteLoans.map(l => ({
+                'Sitio': l.site,
+                '# Llave': l.idKey,
+                'Nombre Llave': l.keyName,
+                'Solicitante': l.applicantName,
+                'Oficial': l.officerName,
+                'Fecha Préstamo': new Date(l.loanTime).toLocaleString(),
+                'Fecha Devolución': l.returnTime ? new Date(l.returnTime).toLocaleString() : 'Pendiente'
+            })));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Prestamos_Llaves");
+            XLSX.writeFile(wb, "Reporte_Llaves_Holcim.xlsx");
+        }
+
+        function applyFilters() {
+            renderReports();
+            renderContractorHours();
+        }
+
+        function renderContractorHours() {
+            const fFrom = document.getElementById('filter-from').value;
+            const fTo = document.getElementById('filter-to').value;
+            const grid = document.getElementById('contractor-hours-grid');
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+
+            if (currentUser.profile === 'CASETA') {
+                if (grid) grid.classList.add('hidden');
+                return;
+            }
+            if (grid) grid.classList.remove('hidden');
+
+            if (!fFrom || !fTo) return;
+
+            const start = new Date(fFrom);
+            const end = new Date(fTo);
+            end.setHours(23, 59, 59);
+
+            // Filter contractors only
+            const contractors = visitors.filter(v =>
+                v.visitorType === 'Contratista' &&
+                v.exitTime &&
+                (isGlobal || v.site === currentUser.site) &&
+                new Date(v.entryTime) >= start &&
+                new Date(v.entryTime) <= end
+            );
+
+            // Aggregate: Site -> FullName -> TotalHours
+            const aggregation = {};
+            contractors.forEach(v => {
+                const key = `${v.site}|${v.fullName}`;
+                const durationHours = (new Date(v.exitTime) - new Date(v.entryTime)) / (1000 * 60 * 60);
+                if (!aggregation[key]) aggregation[key] = { site: v.site, name: v.fullName, hours: 0 };
+                aggregation[key].hours += durationHours;
+            });
+
+            const body = document.getElementById('contractor-hours-body');
+            const data = Object.values(aggregation).sort((a, b) => b.hours - a.hours);
+
+            if (data.length === 0) {
+                body.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-slate-500 italic">Sin datos de contratistas en este rango</td></tr>';
+                return;
+            }
+
+            body.innerHTML = data.map(row => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="p-3 text-slate-400">${row.site}</td>
+                    <td class="p-3 font-medium">${row.name}</td>
+                    <td class="p-3 text-right font-mono text-blue-400">${row.hours.toFixed(2)}h</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportContractorHours() {
+            const fFrom = document.getElementById('filter-from').value;
+            const fTo = document.getElementById('filter-to').value;
+            if (!fFrom || !fTo) { showToast("Seleccione fechas primero", "alert-triangle"); return; }
+            const isGlobal = currentUser.site === 'SISTEMA GLOBAL (ADMIN)';
+
+            // Logic similar to render but for export
+            const start = new Date(fFrom);
+            const end = new Date(fTo);
+            end.setHours(23, 59, 59);
+            const contractors = visitors.filter(v =>
+                v.visitorType === 'Contratista' &&
+                v.exitTime &&
+                (isGlobal || v.site === currentUser.site) &&
+                new Date(v.entryTime) >= start &&
+                new Date(v.entryTime) <= end
+            );
+            const aggregation = {};
+            contractors.forEach(v => {
+                const key = `${v.site}|${v.fullName}`;
+                const durationHours = (new Date(v.exitTime) - new Date(v.entryTime)) / (1000 * 60 * 60);
+                if (!aggregation[key]) aggregation[key] = { Sitio: v.site, Contratista: v.fullName, Total_Horas: 0 };
+                aggregation[key].Total_Horas += durationHours;
+            });
+
+            const ws = XLSX.utils.json_to_sheet(Object.values(aggregation).map(v => ({ ...v, Total_Horas: v.Total_Horas.toFixed(2) })));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Horas_Contratistas");
+            XLSX.writeFile(wb, `Horas_Contratistas_${fFrom}_${fTo}.xlsx`);
+        }
+
+        // --- Utils & UI ---
+        function switchTab(t) {
+            if ((t === 'admin' || t === 'stats') && currentUser.profile !== 'ADMIN') {
+                showToast("Acceso denegado: Se requieren permisos de Administrador", "shield-off");
+                return;
+            }
+            if (t === 'keys' && currentUser.profile === 'CASETA') {
+                showToast("Acceso denegado: Perfil insuficiente para control de activos", "shield-off");
+                return;
+            }
+
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('section-' + t).classList.remove('hidden');
+            document.querySelectorAll('#nav-tabs button').forEach(b => b.classList.remove('tab-active', 'text-blue-500'));
+            const tabBtn = document.getElementById('tab-' + t);
+            if (tabBtn) tabBtn.classList.add('tab-active', 'text-blue-500');
+
+            if (t === 'register') {
+                renderInductions();
+                renderDashboard();
+            }
+            if (t === 'reports') renderReports();
+            if (t === 'keys') renderKeys();
+            if (t === 'inductions') renderAdminInductions();
+            if (t === 'admin') {
+                renderUsers();
+                renderActivityLog();
+            }
+            if (t === 'stats') {
+                const now = new Date();
+                document.getElementById('stats-month').value = now.getMonth();
+                document.getElementById('stats-year').value = now.getFullYear();
+                renderStats();
+            }
+        }
+
+        let charts = {};
+        function renderStats() {
+            const month = parseInt(document.getElementById('stats-month').value);
+            const year = parseInt(document.getElementById('stats-year').value);
+            const siteFilter = document.getElementById('stats-site-filter').value;
+
+            let filtered = visitors.filter(v => {
+                const d = new Date(v.entryTime);
+                const matchesDate = d.getMonth() === month && d.getFullYear() === year;
+                const matchesSite = siteFilter === 'ALL' || v.site === siteFilter;
+                return matchesDate && matchesSite;
+            });
+
+            // --- KPI Calculations ---
+            const totalVisits = filtered.length;
+            document.getElementById('kpi-total-vistas').innerText = totalVisits;
+
+            // Trend & Peak Traffic
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysLabels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+            const trendData = new Array(daysInMonth).fill(0);
+            filtered.forEach(v => {
+                const day = new Date(v.entryTime).getDate();
+                trendData[day - 1]++;
+            });
+            const maxTraffic = Math.max(...trendData, 0);
+            const peakDay = trendData.indexOf(maxTraffic) + 1;
+            document.getElementById('kpi-pico-trafico').innerText = maxTraffic > 0 ? `Día ${peakDay} (${maxTraffic})` : 'N/A';
+
+            // Contractor Percentage
+            const contractors = filtered.filter(v => v.visitorType === 'Contratista').length;
+            const contractorPct = totalVisits > 0 ? ((contractors / totalVisits) * 100).toFixed(1) : 0;
+            document.getElementById('kpi-porcentaje-contractistas' || 'kpi-porcentaje-contratistas').innerText = `${contractorPct}%`;
+
+            // Average Time (only for those with exitTime)
+            const completedVisits = filtered.filter(v => v.exitTime);
+            let totalHours = 0;
+            completedVisits.forEach(v => {
+                totalHours += (new Date(v.exitTime) - new Date(v.entryTime)) / (1000 * 60 * 60);
+            });
+            const avgTime = completedVisits.length > 0 ? (totalHours / completedVisits.length).toFixed(1) : '0.0';
+            document.getElementById('kpi-tiempo-promedio').innerText = `${avgTime}h`;
+
+            // --- Charts ---
+
+            // 1. Chart by Site (Distribution)
+            const sitesData = {};
+            SITES.forEach(s => sitesData[s] = 0);
+            filtered.forEach(v => { if (sitesData[v.site] !== undefined) sitesData[v.site]++; });
+
+            renderChart('sitesChart', 'bar', {
+                labels: Object.keys(sitesData).map(s => s.replace('Concretos ', 'C. ').replace('Planta ', 'P. ')),
+                datasets: [{
+                    label: 'Visitas',
+                    data: Object.values(sitesData),
+                    backgroundColor: 'rgba(0, 151, 167, 0.6)',
+                    borderColor: '#0097a7',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            });
+
+            // 2. Chart by Type (Segmentation)
+            const typesData = { 'Visitante': 0, 'Proveedor': 0, 'Contratista': 0 };
+            filtered.forEach(v => { if (typesData[v.visitorType] !== undefined) typesData[v.visitorType]++; });
+
+            renderChart('typesChart', 'doughnut', {
+                labels: Object.keys(typesData),
+                datasets: [{
+                    data: Object.values(typesData),
+                    backgroundColor: ['#0097a7', '#005a8d', '#4caf50'],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            }, {
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#94a3b8',
+                            padding: 20,
+                            font: { family: 'Inter', weight: 'bold', size: 10 }
+                        }
+                    }
+                },
+                cutout: '70%'
+            });
+
+            // 3. Trend Chart (Area style)
+            renderChart('trendChart', 'line', {
+                labels: daysLabels,
+                datasets: [{
+                    label: 'Visitas Diarias',
+                    data: trendData,
+                    borderColor: '#0097a7',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: (context) => {
+                        const ctx = context.chart.ctx;
+                        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                        gradient.addColorStop(0, 'rgba(0, 151, 167, 0.3)');
+                        gradient.addColorStop(1, 'rgba(0, 151, 167, 0)');
+                        return gradient;
+                    },
+                    pointBackgroundColor: '#0097a7',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            });
+        }
+
+        function renderChart(id, type, data, options = {}) {
+            if (charts[id]) charts[id].destroy();
+            const canvas = document.getElementById(id);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            charts[id] = new Chart(ctx, {
+                type: type,
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: 10 },
+                    scales: type !== 'doughnut' ? {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false },
+                            ticks: { color: '#64748b', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b', font: { size: 9 }, maxRotation: 45, minRotation: 45 }
+                        }
+                    } : {},
+                    plugins: {
+                        legend: { display: type === 'doughnut' },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { size: 12, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: false
+                        }
+                    },
+                    ...options
+                }
+            });
+        }
+
+        function exportToExcel() {
+            const ws = XLSX.utils.json_to_sheet(visitors);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Accesos");
+            XLSX.writeFile(wb, "Reporte_Seguridad.xlsx");
+        }
+
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4');
+            doc.text("Reporte CONTROLES HOLCIM", 14, 20);
+            doc.autoTable({
+                startY: 25, head: [['Sitio', 'Visitante', 'Empresa', 'Departamento', 'Entrada', 'Salida']],
+                body: visitors.map(v => [v.site, v.fullName, v.company, v.department || 'N/A', v.entryTime, v.exitTime || 'En Planta'])
+            });
+            doc.save("Reporte_Seguridad.pdf");
+        }
+
+        // --- Scanner Logic ---
+        let html5QrCode;
+        async function openScanner() {
+            const modal = document.getElementById('scanner-modal');
+            const status = document.getElementById('scanner-status');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            html5QrCode = new Html5Qrcode("reader");
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            try {
+                status.innerText = "Iniciando cámara...";
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    config,
+                    (decodedText) => {
+                        // Clean up text (some scanners add characters)
+                        const cleanText = decodedText.trim();
+                        document.getElementById('idNumber').value = cleanText;
+
+                        // Trigger lookup logic
+                        handleIdInput(cleanText);
+
+                        showToast("Código detectado: " + cleanText, "check-circle", "success");
+                        closeScanner();
+                    },
+                    (errorMessage) => { /* ignore normal scanning noise */ }
+                ).catch(err => {
+                    status.innerText = "Permiso denegado";
+                    showToast("Error de cámara: " + err, "camera-off", "error");
+                });
+                status.innerText = "Escaneando...";
+            } catch (err) {
+                status.innerText = "Error de inicio";
+                console.error(err);
+            }
+        }
+
+        async function closeScanner() {
+            const modal = document.getElementById('scanner-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (html5QrCode) {
+                try {
+                    if (html5QrCode.isScanning) {
+                        await html5QrCode.stop();
+                    }
+                    html5QrCode.clear();
+                } catch (e) { console.warn("Scanner stop error", e); }
+            }
+        }
+
+        let toastTimer;
+        function hideToast() {
+            const t = document.getElementById('toast');
+            clearTimeout(toastTimer);
+            t.classList.add('opacity-0', 'translate-y-10');
+            t.classList.remove('opacity-100', 'translate-y-0');
+        }
+
+        function showToast(m, icon = "check-circle", type = "info", duration = 3000) {
+            const t = document.getElementById('toast');
+            const iconWrapper = document.getElementById('toast-icon-wrapper');
+            const iconEl = document.getElementById('toast-icon');
+            const typeLabel = document.getElementById('toast-type');
+
+            clearTimeout(toastTimer);
+
+            // Reset styles
+            iconWrapper.className = "w-12 h-12 rounded-2xl flex items-center justify-center";
+            iconEl.className = "w-6 h-6";
+            t.classList.remove('border-amber-500/40', 'border-red-500/40', 'border-blue-500/40', 'border-emerald-500/40');
+
+            if (type === 'warning') {
+                iconWrapper.classList.add('bg-amber-500/10');
+                iconEl.classList.add('text-amber-500');
+                t.classList.add('border-amber-500/40');
+                typeLabel.innerText = "Alerta de Seguridad";
+                typeLabel.className = "text-[9px] font-black uppercase tracking-[0.2em] text-amber-500 mb-0.5";
+            } else if (type === 'success') {
+                iconWrapper.classList.add('bg-emerald-500/10');
+                iconEl.classList.add('text-emerald-500');
+                t.classList.add('border-emerald-500/40');
+                typeLabel.innerText = "Verificación Exitosa";
+                typeLabel.className = "text-[9px] font-black uppercase tracking-[0.2em] text-emerald-500 mb-0.5";
+            } else if (type === 'error') {
+                iconWrapper.classList.add('bg-red-500/10');
+                iconEl.classList.add('text-red-500');
+                t.classList.add('border-red-500/40');
+                typeLabel.innerText = "Error de Sistema";
+                typeLabel.className = "text-[9px] font-black uppercase tracking-[0.2em] text-red-500 mb-0.5";
+            } else {
+                iconWrapper.classList.add('bg-blue-500/10');
+                iconEl.classList.add('text-blue-500');
+                t.classList.add('border-blue-500/40');
+                typeLabel.innerText = "Notificación";
+                typeLabel.className = "text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 mb-0.5";
+            }
+
+            document.getElementById('toast-message').innerText = m;
+            iconEl.setAttribute('data-lucide', icon);
+            lucide.createIcons();
+
+            t.classList.remove('opacity-0', 'translate-y-10');
+            t.classList.add('opacity-100', 'translate-y-0');
+
+            if (duration > 0) {
+                toastTimer = setTimeout(() => {
+                    t.classList.add('opacity-0', 'translate-y-10');
+                    t.classList.remove('opacity-100', 'translate-y-0');
+                }, duration);
+            }
+        }
+
+        setInterval(() => { document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('es-ES'); }, 1000);
+
+        // Initial Startup
+        startup();
+    </script>
+</body>
+
+</html>
